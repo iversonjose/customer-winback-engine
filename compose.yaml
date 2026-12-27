@@ -1,0 +1,28 @@
+services:
+  n8n:
+    image: n8nio/n8n:3.7.6
+    restart: unless-stopped
+    ports:
+      # Only this computer can open n8n
+      - "127.0.0.1:5678:5678"
+    environment:
+      TZ: Africa/Johannesburg
+      GENERIC_TIMEZONE: Africa/Johannesburg
+      N8N_RUNNERS_MODE: external
+      N8N_RUNNERS_BROKER_LISTEN_ADDRESS: 0.0.0.0
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN:?Set this in .env}
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+  # Runs the code from Code nodes, separate from n8n itself
+  runners:
+    image: n8nio/runners:3.7.6
+    restart: unless-stopped
+    depends_on:
+      - n8n
+    environment:
+      N8N_RUNNERS_TASK_BROKER_URI: http://n8n:5679
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN:?Set this in .env}
+
+volumes:
+  n8n_data:
